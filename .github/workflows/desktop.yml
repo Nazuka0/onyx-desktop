@@ -1,0 +1,26 @@
+name: Build Linux
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: |
+          curl -L -o icon.png https://nazuka0.github.io/onyx-music-app/launchericon-512x512.png
+          mkdir -p build && cp icon.png build/icon.png
+          curl -L -o index.html https://raw.githubusercontent.com/Nazuka0/onyx-music-app/main/index.html
+      - run: npx electron-builder --linux --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: onyx-linux
+          path: dist/*.AppImage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: onyx-deb
+          path: dist/*.deb
